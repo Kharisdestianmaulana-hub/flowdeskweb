@@ -132,6 +132,20 @@
     "title": "Pembaruan Terkini",
     "viewAll": "Lihat semua pembaruan"
   },
+  "latestChangelogs": {
+    "badge": "Devlog & Rilis",
+    "title": "Pembaruan Terbaru FlowDesk",
+    "subtitle": "Ikuti rilis versi terbaru, perbaikan bug, dan catatan pengembangan langsung dari tim kami.",
+    "viewAll": "Lihat semua rilis",
+    "readMore": "Baca catatan rilis"
+  },
+  "latestBlog": {
+    "badge": "Jurnal FlowDesk",
+    "title": "Artikel & Berita Terbaru",
+    "subtitle": "Cerita, catatan pengembangan, panduan, dan kabar terbaru seputar workspace offline-first kami.",
+    "viewAll": "Baca semua artikel",
+    "readMore": "Baca artikel"
+  },
   "cta": {
     "title": "Siap mengambil kembali data Anda?",
     "subtitle": "Unduh FlowDesk hari ini dan rasakan produktivitas lokal-pertama yang sesungguhnya.",

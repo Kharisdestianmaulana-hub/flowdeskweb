@@ -133,6 +133,20 @@
     "title": "Recent Updates",
     "viewAll": "View full changelog"
   },
+  "latestChangelogs": {
+    "badge": "Devlog & Releases",
+    "title": "What's New in FlowDesk",
+    "subtitle": "Follow our latest version releases, bug fixes, and development milestones directly from the team.",
+    "viewAll": "View all releases",
+    "readMore": "Read release notes"
+  },
+  "latestBlog": {
+    "badge": "FlowDesk Journal",
+    "title": "Latest from the Blog",
+    "subtitle": "Stories, engineering notes, guides, and updates about building an offline-first workspace.",
+    "viewAll": "Read all articles",
+    "readMore": "Read article"
+  },
   "cta": {
     "title": "Ready to take back your data?",
     "subtitle": "Download FlowDesk today and experience true local-first productivity.",

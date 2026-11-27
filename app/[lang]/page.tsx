@@ -1,20 +1,18 @@
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-import Link from 'next/link';
 import SocialProof from '@/components/SocialProof';
-import AboutFlowDesk from '@/components/AboutFlowDesk';
 import Features from '@/components/Features';
 import WhyFlowDesk from '@/components/WhyFlowDesk';
 import PlatformDownload from '@/components/PlatformDownload';
-import ChangelogStrip from '@/components/ChangelogStrip';
+import LatestChangelogs from '@/components/LatestChangelogs';
+import LatestBlog from '@/components/LatestBlog';
 import CTASection from '@/components/CTASection';
 import Footer from '@/components/Footer';
 import UseCases from '@/components/UseCases';
-import HowItWorks from '@/components/HowItWorks';
 import FAQ from '@/components/FAQ';
 import Contributors from '@/components/Contributors';
 
-import { getRepoInfo, getLatestRelease, getRecentCommits, getContributors, getTotalDownloads } from '@/lib/github';
+import { getRepoInfo, getLatestRelease, getContributors, getTotalDownloads } from '@/lib/github';
 import { getDictionary } from '@/lib/dictionary';
 import { queryD1 } from '@/lib/db';
 
@@ -24,13 +22,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const resolvedParams = await params;
   const lang = resolvedParams.lang as 'en' | 'id';
   const dict = await getDictionary(lang);
-  const [repoInfo, latestRelease, commits, contributors, totalDownloads, rawFaq] = await Promise.all([
+  const [repoInfo, latestRelease, contributors, totalDownloads, rawFaq, latestChangelogs, latestPosts] = await Promise.all([
     getRepoInfo(),
     getLatestRelease(),
-    getRecentCommits(5),
     getContributors(),
     getTotalDownloads(),
-    queryD1('SELECT * FROM faq ORDER BY order_num ASC'),
+    queryD1('SELECT * FROM faq ORDER BY order_num ASC').catch(() => []),
+    queryD1("SELECT id, version, title, content, published_at FROM changelogs WHERE status = 'published' ORDER BY published_at DESC LIMIT 3").catch(() => []),
+    queryD1("SELECT id, slug, title, content, cover_image, category, author, meta_description, published_at, created_at FROM posts WHERE status = 'published' AND datetime(published_at) <= datetime('now') ORDER BY COALESCE(published_at, created_at) DESC LIMIT 3").catch(() => []),
   ]);
 
   // Format FAQ based on language
@@ -58,15 +57,11 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       
       <SocialProof dict={dict.socialProof} />
       
-      <AboutFlowDesk dict={dict.about} />
-      
       <Features dict={dict.features} />
 
       <UseCases dict={dict.useCases} />
       
       <WhyFlowDesk dict={dict.whyFlowDesk} />
-
-      <HowItWorks dict={dict.howItWorks} />
       
       <PlatformDownload 
         assets={latestRelease.assets} 
@@ -75,7 +70,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         totalDownloads={totalDownloads}
       />
       
-      <ChangelogStrip commits={commits} dict={dict.changelogStrip} currentLang={lang} />
+      <LatestChangelogs releases={latestChangelogs || []} dict={dict.latestChangelogs} currentLang={lang} />
+
+      <LatestBlog posts={latestPosts || []} dict={dict.latestBlog} currentLang={lang} />
       
       <FAQ dict={dict.faq} questions={faqQuestions} />
 
