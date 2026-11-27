@@ -56,6 +56,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       />
       
       <SocialProof dict={dict.socialProof} />
+
+      <LatestBlog posts={latestPosts || []} dict={dict.latestBlog} currentLang={lang} />
+
+      <LatestChangelogs releases={latestChangelogs || []} dict={dict.latestChangelogs} currentLang={lang} />
       
       <Features dict={dict.features} />
 
@@ -69,10 +73,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         dict={dict.download}
         totalDownloads={totalDownloads}
       />
-      
-      <LatestChangelogs releases={latestChangelogs || []} dict={dict.latestChangelogs} currentLang={lang} />
-
-      <LatestBlog posts={latestPosts || []} dict={dict.latestBlog} currentLang={lang} />
       
       <FAQ dict={dict.faq} questions={faqQuestions} />
 
