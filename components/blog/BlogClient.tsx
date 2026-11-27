@@ -4,12 +4,15 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { format } from 'date-fns';
-import { Search, ArrowRight, Clock, Eye } from 'lucide-react';
+import { Search, ArrowRight, Clock, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+
+const POSTS_PER_PAGE = 6;
 
 export default function BlogClient({ posts, lang, dict }: { posts: any[], lang: string, dict: any }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Extract all unique categories from posts, split by comma
   const allCategories = Array.from(new Set(
@@ -68,8 +71,24 @@ export default function BlogClient({ posts, lang, dict }: { posts: any[], lang: 
     return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
 
-  const featuredPost = filteredPosts.length > 0 ? filteredPosts[0] : null;
-  const regularPosts = filteredPosts.length > 1 ? filteredPosts.slice(1) : [];
+  // Reset to page 1 when search or category changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearchQuery, activeCategory]);
+
+  const featuredPost = currentPage === 1 && filteredPosts.length > 0 ? filteredPosts[0] : null;
+  const remainingPosts = filteredPosts.length > 1 ? filteredPosts.slice(1) : [];
+  const totalPages = Math.max(1, Math.ceil(remainingPosts.length / POSTS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const regularPosts = remainingPosts.slice(
+    (safePage - 1) * POSTS_PER_PAGE,
+    safePage * POSTS_PER_PAGE
+  );
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const getReadingTime = (text: string) => Math.max(1, Math.ceil(text.split(/\s+/).length / 200));
 
@@ -230,6 +249,45 @@ export default function BlogClient({ posts, lang, dict }: { posts: any[], lang: 
                   </div>
                 </Link>
               ))}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 pt-8 border-t border-[var(--color-border-subtle)]">
+              <button
+                onClick={() => handlePageChange(Math.max(1, safePage - 1))}
+                disabled={safePage === 1}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-text-primary)] disabled:opacity-40 disabled:pointer-events-none transition-all"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span className="hidden sm:inline">{lang === 'id' ? 'Sebelumnya' : 'Previous'}</span>
+              </button>
+
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => handlePageChange(page)}
+                    className={`w-10 h-10 rounded-xl text-sm font-semibold transition-all ${
+                      safePage === page
+                        ? 'bg-[var(--color-primary)] text-white shadow-md'
+                        : 'bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-text-primary)]'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() => handlePageChange(Math.min(totalPages, safePage + 1))}
+                disabled={safePage === totalPages}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-text-primary)] disabled:opacity-40 disabled:pointer-events-none transition-all"
+              >
+                <span className="hidden sm:inline">{lang === 'id' ? 'Berikutnya' : 'Next'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           )}
         </div>
